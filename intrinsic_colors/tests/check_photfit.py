@@ -31,7 +31,7 @@ def main(path, mapdir, pkl):
     rng = np.random.default_rng(0)
     T = rng.uniform(3000, 5500, 20000)
     M = rng.uniform(-1.5, 0.5, 20000)
-    for col in lib:
+    for col in [c for c in lib if c in L['hl']]:      # H_I2 is checked in check_i2.py
         ref = L['hl'][col](T, M)
         bad = ~np.isfinite(ref)
         ref[bad] = L['al'][col](T[bad], M[bad])

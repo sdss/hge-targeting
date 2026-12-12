@@ -5,6 +5,7 @@ Teff within each [M/H] bin's covered range (no extrapolation), then linear in
 [M/H] between bin medians ([M/H] clipped to the outer bin medians); where only
 one neighbouring bin is covered, it is used if it is the nearer one.
 CombinedLocus uses the high-latitude locus where defined, else the anchored one.
+BridgedLocus gives (H-[4.5])0 = (H-W2)0 + (W2-[4.5])0(Teff) (GLIMPSE IRAC2, v0.1).
 """
 import os
 
@@ -78,8 +79,21 @@ class CombinedLocus:
         return v
 
 
+class BridgedLocus:
+    """(H-[4.5])0 = (H-W2)0 + (W2-[4.5])0(Teff); the offset is held constant beyond its table."""
+
+    def __init__(self, hw2, teff, offset, r=0.0):
+        self.hw2, self.teff, self.offset, self.r = hw2, np.asarray(teff, float), np.asarray(offset, float), r
+
+    def w2_i2(self, teff):
+        return np.interp(np.asarray(teff, float), self.teff, self.offset)
+
+    def __call__(self, teff, mh):
+        return self.hw2(teff, mh) + self.w2_i2(teff)
+
+
 def load_loci(path=DEFAULT_LOCI):
-    """Return {color: CombinedLocus} for H_W2, J_H, H_Ks, H_W1, W1_W2, J_Ks."""
+    """Return {color: locus} for H_W2, J_H, H_Ks, H_W1, W1_W2, J_Ks and (v0.1) H_I2 = H-[4.5]."""
     out = {}
     with fits.open(path) as h:
         names = [x.name for x in h[1:]]
@@ -87,4 +101,7 @@ def load_loci(path=DEFAULT_LOCI):
             u = col.upper()
             if f'{u}_HL' in names:
                 out[col] = CombinedLocus(Locus.from_hdu(h[f'{u}_HL']), Locus.from_hdu(h[f'{u}_ANCHOR']))
+        if 'W2_I2_BRIDGE' in names and 'H_W2' in out:
+            b = h['W2_I2_BRIDGE']
+            out['H_I2'] = BridgedLocus(out['H_W2'], b.data['teff'], b.data['val'], b.header['R_W2I2'])
     return out
