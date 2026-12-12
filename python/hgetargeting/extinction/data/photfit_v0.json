@@ -1,0 +1,22 @@
+{
+  "version": "v0",
+  "date": "2026-12-11",
+  "teff_scale": "ASPCAP raw",
+  "rjce_coef": 0.918,
+  "rjce_c0_hw2": 0.05,
+  "colors": ["J_H", "H_Ks", "H_W1", "H_W2"],
+  "excess_ratio_to_hw2": {"J_H": 0.939, "H_Ks": 0.494, "H_W1": 0.869, "H_W2": 1.0},
+  "excess_ratio_note": "E(c)/E(H-W2), median over warm giants (4400-5200 K) with 0.3 < E(H-W2) < 1.5; per unit A_K divide by rjce_coef",
+  "sig_int": {"J_H": 0.027, "H_Ks": 0.024, "H_W1": 0.022, "H_W2": 0.023},
+  "law_frac": 0.04,
+  "mh_prior": [-0.2, 0.4],
+  "teff_grid": [3000, 5400, 20],
+  "mh_grid": [-1.3, 0.2, 0.1],
+  "w1_min": 8.5,
+  "w2_min": 7.0,
+  "w2_bias_table": [[6.88, 0.072], [7.12, 0.061], [7.38, 0.046], [7.62, 0.030],
+                    [7.88, 0.013], [8.12, 0.008], [8.38, 0.006]],
+  "w2_bias_note": "unWISE W2 measured too bright by this amount (H-W2 too red); corrected W2 = W2 + bias, zero beyond the last entry",
+  "locus_sys_ak": [[3100, 0.05], [3300, 0.02], [3500, 0.01], [3800, 0.005]],
+  "locus_sys_note": "A_K systematic from the loci by photometric Teff lower edge (error budget, v0); excludes extinction-law error"
+}
