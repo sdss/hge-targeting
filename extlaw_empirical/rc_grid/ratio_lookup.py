@@ -4,6 +4,7 @@
     rm = RatioMap("ratio_map.csv")
     r45, r45err = rm("R45", l, b)              # E(H-Ks)/E(H-[4.5]), smoothed map
     rjh, rjherr = rm("RJH", l, b, use_tile=True)  # E(J-H)/E(H-Ks), measured tile where available
+    rjh2, e2 = rm("RJH_2M", l, b)              # same ratio in the 2MASS system (RJH is in HIC's own J/H/Ks)
 
 Bilinear in (l, b) on the 2-deg x 1-deg node grid; l wrapped to [-180, 180) and clamped to
 [-64, 64], b clamped to [-1, 1] (no rows beyond |b|=1). Arrays are accepted.
@@ -20,12 +21,12 @@ class RatioMap:
         shape = (len(self.B), len(self.L)); order = np.lexsort((d["l"], d["b"]))
         g = lambda k: d[k][order].reshape(shape)
         self.grid = {}
-        for q in ("R45", "RJH"):
+        for q in ("R45", "RJH", "RJH_2M"):
             sm, se, tv, te = g(q), g(q + "_err"), g(q + "_tile"), g(q + "_tile_err")
             ok = np.isfinite(tv)
             self.grid[q, False] = (sm, se)
             self.grid[q, True] = (np.where(ok, tv, sm), np.where(ok, te, se))
-            self.grid[q, "flag"] = g(q + "_flag")
+            self.grid[q, "flag"] = g(q.replace("_2M", "") + "_flag")
 
     def __call__(self, q, l, b, use_tile=False):
         l = (np.asarray(l, float) + 180) % 360 - 180
@@ -41,5 +42,5 @@ if __name__ == "__main__":
     import sys, os
     rm = RatioMap(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ratio_map.csv"))
     for l, b in [(0, -1), (0.5, -0.3), (359, 0.4), (20, 0), (-40, 1), (45, 2.5), (90, 0)]:
-        a = rm("R45", l, b); t = rm("R45", l, b, use_tile=True); j = rm("RJH", l, b)
-        print(f"l={l:6.1f} b={b:5.1f}  R45 smooth {a[0]:.3f}±{a[1]:.3f}  tile {t[0]:.3f}±{t[1]:.3f}   RJH {j[0]:.3f}±{j[1]:.3f}")
+        a = rm("R45", l, b); t = rm("R45", l, b, use_tile=True); j = rm("RJH", l, b); k = rm("RJH_2M", l, b)
+        print(f"l={l:6.1f} b={b:5.1f}  R45 smooth {a[0]:.3f}±{a[1]:.3f}  tile {t[0]:.3f}±{t[1]:.3f}   RJH {j[0]:.3f}±{j[1]:.3f}  RJH_2M {k[0]:.3f}±{k[1]:.3f}")

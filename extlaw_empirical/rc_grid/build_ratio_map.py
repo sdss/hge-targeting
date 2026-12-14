@@ -3,10 +3,14 @@ R45 = E(H-Ks)/E(H-[4.5])  (synthpop H0 box, Ks<14.5; grid/g_*.txt)
 RJH = E(J-H)/E(H-Ks)      (J-free H0 box, H-Ks>=0.6; jgrid/j_*.txt)
 Per tile: mean of the Zasowski- and Nishiyama-dereddened selections; error = max(stat, |zas-nish|/2).
 Per b row: outlier-clipped, inverse-variance Gaussian smoothing in l; gaps filled from the kernel or the row median.
+RJH is in HIC's own J/H/Ks system (VIRAC2/GPS). RJH_2M is the same ratio converted to the 2MASS system, for
+comparison with literature laws: on the same stars the 2MASS E(J-H)/E(H-Ks) slope is HIC_TO_2MASS times the HIC one
+(median of 9 plane tiles, cross-binned so shared noise cannot bias it; the tile scatter is taken as its error).
 """
 import glob, sys, numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 SIG_L = float(sys.argv[1]) if len(sys.argv) > 1 else 3.0          # deg, Gaussian sigma along l
 LS, BS = np.arange(-64, 65, 2.0), (-1.0, 0.0, 1.0)
+HIC_TO_2MASS, HIC_TO_2MASS_ERR = 0.919, 0.029
 OR, VI, GR = "#f47230", "#6a4ce2", "#8a8a8a"
 
 def parse(pattern, tag, val, err, rng, minrng, maxerr, sels):
@@ -71,14 +75,18 @@ for q in ("R45", "RJH"):
 with open("ratio_map/ratio_map.csv", "w") as fo:
     fo.write("# Red clump colour-excess ratio map (HIC v1, 0.75-deg tiles, smoothed in l with Gaussian sigma=%.1f deg)\n" % SIG_L)
     fo.write("# R45=E(H-Ks)/E(H-[4.5]) (GLIMPSE), RJH=E(J-H)/E(H-Ks). flag: 1 measured tile, 2 interpolated (sigma_l), 3 wide-kernel fill (3 sigma_l), 4 row median\n")
+    fo.write("# RJH is in the HIC (VIRAC2/GPS) photometric system; RJH_2M = RJH x %.3f (+-%.3f, added to the error) in the 2MASS system, flags as RJH\n" % (HIC_TO_2MASS, HIC_TO_2MASS_ERR))
     fo.write("# valid |b|<=1 deg (clamped beyond), |l|<=62\n")
-    fo.write("l,b,R45,R45_err,R45_flag,R45_tile,R45_tile_err,RJH,RJH_err,RJH_flag,RJH_tile,RJH_tile_err\n")
+    fo.write("l,b,R45,R45_err,R45_flag,R45_tile,R45_tile_err,RJH,RJH_err,RJH_flag,RJH_tile,RJH_tile_err,RJH_2M,RJH_2M_err,RJH_2M_tile,RJH_2M_tile_err\n")
     for b in BS:
         for j, x in enumerate(LS):
             cols = [f"{x:.0f}", f"{b:.0f}"]
             for q in ("R45", "RJH"):
                 S, SE, F = out[q, b][:3]; t = T[q].get((x, b), (np.nan, np.nan))
                 cols += [f"{S[j]:.4f}", f"{SE[j]:.4f}", str(F[j]), f"{t[0]:.4f}", f"{t[1]:.4f}"]
+            S, SE = out["RJH", b][:2]; t = T["RJH"].get((x, b), (np.nan, np.nan))
+            for v, e in ((S[j], SE[j]), t[:2]):
+                cols += [f"{v*HIC_TO_2MASS:.4f}", f"{np.hypot(e*HIC_TO_2MASS, v*HIC_TO_2MASS_ERR):.4f}"]
             fo.write(",".join(cols) + "\n")
 
 # --- figure: per-row tiles + smooth curve for both ratios

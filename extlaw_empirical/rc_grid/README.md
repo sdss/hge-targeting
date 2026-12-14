@@ -25,7 +25,14 @@ mkdir -p ratio_map && python ../../rc_grid/build_ratio_map.py 3.0   # smoothed m
 | `rc_jh.py` | E(J-H)/E(H-Ks) with a J-free selection (H0 box only, H-Ks >= 0.6); also the input-law window and a self-consistent iteration, for comparison |
 | `map_grid.py`, `map_jgrid.py` | collect tile results, region medians, plots |
 | `build_ratio_map.py` | inverse-variance Gaussian smoothing in l per b row, gap fill, flags -> `ratio_map.csv` |
-| `ratio_lookup.py` | `RatioMap(csv)(q, l, b, use_tile=False)`: bilinear lookup of R45 / RJH |
+| `ratio_lookup.py` | `RatioMap(csv)(q, l, b, use_tile=False)`: bilinear lookup of R45 / RJH / RJH_2M |
 
 Notes: a (J-Ks)0 window built from an assumed law biases E(J-H)/E(H-Ks) toward that law, hence the
 J-free selection in `rc_jh.py`. The [4.5] ratios are insensitive to the input law (~0.01).
+
+Photometric system: HIC J/H/Ks come mostly from VIRAC2 or UKIDSS GPS, not 2MASS, and on the same
+stars HIC gives a steeper E(J-H)/E(H-Ks) than 2MASS (HIC H-Ks is compressed by a few percent). `RJH`
+is in HIC's own system and is the one to use when dereddening HIC photometry. `RJH_2M` converts it to
+the 2MASS system (factor `HIC_TO_2MASS` in `build_ratio_map.py`, with its tile-to-tile scatter added to
+the error) for comparison with literature laws and 2MASS-based measurements. `R45` uses HIC H-Ks
+as measured and has not been converted.
